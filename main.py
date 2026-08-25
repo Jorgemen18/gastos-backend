@@ -16,7 +16,7 @@ app = FastAPI(title="API de Gastos Compartidos")
 # Configurar CORS (Permitir que el frontend hable con esta API)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # En producción aquí pondremos tu enlace de Vercel
+    allow_origins=["*"],  # En producción aquí pondremos tu enlace
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -77,11 +77,16 @@ def crear_gasto(gasto: Gasto):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
- @app.delete("/gastos/{gasto_id}")
-def borrar_gasto(gasto_id: str):
+# Ruta para BORRAR un gasto
+@app.delete("/gastos/{gasto_id}")
+def borrar_gasto(gasto_id: int):
     try:
-        # Le ordenamos a Supabase que busque ese ID y lo elimine
-        respuesta = supabase.table("gastos").delete().eq("id", gasto_id).execute()
+        conn = psycopg2.connect(DATABASE_URL)
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM gastos WHERE id = %s;", (gasto_id,))
+        conn.commit()
+        cursor.close()
+        conn.close()
         return {"mensaje": "Gasto borrado exitosamente"}
     except Exception as e:
-        return {"error": str(e)}       
+        raise HTTPException(status_code=500, detail=str(e))
