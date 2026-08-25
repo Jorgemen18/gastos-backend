@@ -76,3 +76,12 @@ def crear_gasto(gasto: Gasto):
         return {"status": "éxito", "id": nuevo_id, "mensaje": "Gasto registrado correctamente"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+ @app.delete("/gastos/{gasto_id}")
+def borrar_gasto(gasto_id: str):
+    try:
+        # Le ordenamos a Supabase que busque ese ID y lo elimine
+        respuesta = supabase.table("gastos").delete().eq("id", gasto_id).execute()
+        return {"mensaje": "Gasto borrado exitosamente"}
+    except Exception as e:
+        return {"error": str(e)}       
