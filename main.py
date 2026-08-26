@@ -92,7 +92,7 @@ def crear_gasto(gasto: Gasto):
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.delete("/gastos/{gasto_id}")
-def borrar_gasto(gasto_id: int):
+def borrar_gasto(gasto_id: str):
     try:
         conn = psycopg2.connect(DATABASE_URL)
         cursor = conn.cursor()
